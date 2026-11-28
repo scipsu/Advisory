@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VelaRoute Admin Console — ระบบจัดการหลังบ้าน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f3ef;
+      --surface: #ffffff;
+      --surface-subtle: #f8f7f4;
+      --text: #141518;
+      --text-secondary: #4e5058;
+      --muted: #767882;
+      --border: #e5e2da;
+      --border-strong: #cfc9bd;
+      --primary: #141518;
+      --primary-text: #faf9f6;
+      --accent: #8c6239;
+      --accent-soft: #f7f2ec;
+      --hot-bg: #fdf1f1;
+      --hot-text: #a62626;
+      --warm-bg: #fdf6ec;
+      --warm-text: #9a5b13;
+      --ok-bg: #eef8f4;
+      --ok-text: #0f6848;
+      --shadow-sm: 0 1px 2px rgba(20, 21, 24, 0.04);
+      --shadow-md: 0 14px 34px -10px rgba(20, 21, 24, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0c0d10;
+      --surface: #14161b;
+      --surface-subtle: #1b1e24;
+      --text: #f3f2ee;
+      --text-secondary: #a8abb4;
+      --muted: #737782;
+      --border: #252831;
+      --border-strong: #373c49;
+      --primary: #f3f2ee;
+      --primary-text: #0c0d10;
+      --accent: #d4a373;
+      --accent-soft: rgba(212, 163, 115, 0.14);
+      --hot-bg: rgba(239, 68, 68, 0.15);
+      --hot-text: #f87171;
+      --warm-bg: rgba(245, 158, 11, 0.15);
+      --warm-text: #fbbf24;
+      --ok-bg: rgba(16, 185, 129, 0.15);
+      --ok-text: #34d399;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 18px 38px -10px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'IBM Plex Sans Thai', 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* Login Gate */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: var(--shadow-md);
+    }
+    .emblem-lg {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: var(--primary-text);
+      display: grid;
+      place-items: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin-bottom: 18px;
+    }
+
+    /* Console Layout */
+    .console-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 880px) { .console-layout { grid-template-columns: 1fr; } }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sb-header {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 8px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .sb-menu { display: flex; flex-direction: column; gap: 6px; }
+    .sb-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+    .sb-btn:hover { background: var(--surface-subtle); color: var(--text); }
+    .sb-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .main-panel {
+      padding: 30px 34px;
+      max-width: 1340px;
+      width: 100%;
+    }
+    @media (max-width: 640px) { .main-panel { padding: 20px 16px; } }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .panel-header h1 { font-size: 1.45rem; font-weight: 700; }
+    .panel-header p { font-size: 0.88rem; color: var(--muted); }
+
+    /* KPI Cards */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-title { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .kpi-num { font-size: 1.7rem; font-weight: 700; margin-top: 4px; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 22px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-subtle); }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: transparent; }
+    .btn-primary:hover { opacity: 0.92; background: var(--primary); }
+    .btn-accent { background: var(--accent); color: #ffffff; border-color: transparent; }
+    .btn-accent:hover { opacity: 0.92; background: var(--accent); }
+    .btn-xs { padding: 5px 10px; font-size: 0.78rem; border-radius: 6px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Table */
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td {
+      text-align: left;
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: var(--surface-subtle);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .badge-hot { background: var(--hot-bg); color: var(--hot-text); }
+    .badge-warm { background: var(--warm-bg); color: var(--warm-text); }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+
+    .action-col { display: flex; flex-direction: column; gap: 5px; min-width: 170px; }
+
+    /* Settings Mode Cards */
+    .mode-select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+    @media (max-width: 620px) { .mode-select-grid { grid-template-columns: 1fr; } }
+    .mode-box {
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+      cursor: pointer;
+      background: var(--surface-subtle);
+    }
+    .mode-box.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+
+    /* Modals & Toasts */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 13, 16, 0.62);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 520px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+    .toast-stack {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toast-item {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      font-size: 0.88rem;
+      font-weight: 500;
+      max-width: 360px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="toast-stack" id="toastStack"></div>
+
+  <!-- Login Screen -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-box">
+      <div class="emblem-lg">V</div>
+      <h1 style="font-size:1.38rem; font-weight:700; margin-bottom:4px;">VelaRoute Admin Console</h1>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:20px;">ระบบจัดการคิวนัดหมาย คัดกรองลูกค้า และการแจ้งเตือนหลังบ้าน</p>
+
+      <form id="adminLoginForm">
+        <div style="margin-bottom:16px;">
+          <label class="field-label" for="adminPassInput">รหัสผ่านผู้ดูแลระบบ</label>
+          <input type="password" id="adminPassInput" required placeholder="ระบุรหัสผ่าน" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:11px;" id="loginBtn">เข้าสู่ระบบหลังบ้าน</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Console Shell -->
+  <div id="consoleShell" class="console-layout hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="sb-header">
+          <div style="width:34px; height:34px; border-radius:8px; background:var(--primary); color:var(--primary-text); display:grid; place-items:center; font-family:'Cormorant Garamond',serif; font-weight:700; font-size:1.25rem;">V</div>
+          <div>
+            <div style="font-weight:700; font-size:0.96rem;">VelaRoute Admin</div>
+            <div style="font-size:0.74rem; color:var(--muted);">Routing & Booking</div>
+          </div>
+        </div>
+
+        <nav class="sb-menu">
+          <button type="button" class="sb-btn active" id="navLeads" onclick="switchAdminView('leads')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            รายการนัดหมายและผู้ติดต่อ
+          </button>
+          <button type="button" class="sb-btn" id="navSettings" onclick="switchAdminView('settings')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            ตั้งค่าระบบอัตโนมัติ
+          </button>
+          <button type="button" class="sb-btn" id="navLogs" onclick="switchAdminView('logs')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            ประวัติการแจ้งเตือนระบบ
+          </button>
+        </nav>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:14px; display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="btn" id="adminThemeBtn" style="width:100%;">โหมดสว่าง</button>
+        <div style="font-size:0.74rem; color:var(--muted); text-align:center;">&copy; 2026 Natchanon</div>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <!-- ======================================================= -->
+      <!-- ADMIN VIEW 1: รายการนัดหมายและผู้ติดต่อ                  -->
+      <!-- ======================================================= -->
+      <section id="admin-view-leads">
+        <div class="panel-header">
+          <div>
+            <h1>รายการนัดหมายและผู้ติดต่อทั้งหมด</h1>
+            <p>ตรวจสอบคะแนนคัดกรอง อนุมัติห้องประชุม Google Meet และส่งอีเมลแจ้งความคืบหน้าลูกค้า</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="refreshBtn">อัปเดตข้อมูลล่าสุด</button>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-box">
+            <div class="kpi-title">ผู้ติดต่อทั้งหมด</div>
+            <div class="kpi-num" id="kpiTotal">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">รอดำเนินการ / คิวเต็ม</div>
+            <div class="kpi-num" id="kpiPending" style="color:var(--warm-text);">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">ยืนยันนัด Google Meet</div>
+            <div class="kpi-num" id="kpiBooked" style="color:var(--ok-text);">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-title">กลุ่มศักยภาพสูง (Hot Lead)</div>
+            <div class="kpi-num" id="kpiHot" style="color:var(--hot-text);">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
+            <input type="text" id="searchLeadInput" placeholder="ค้นหารหัสอ้างอิง ชื่อ หรืออีเมล..." style="max-width:280px;" />
+            <select id="statusFilterSelect" style="max-width:240px;">
+              <option value="ALL">แสดงทุกสถานะ</option>
+              <option value="ACTION_NEEDED">รอดำเนินการ (Pending / คิวเต็ม)</option>
+              <option value="BOOKED">ยืนยันนัดหมายแล้ว (Booked)</option>
+              <option value="HOT">เฉพาะกลุ่ม Hot Lead</option>
+              <option value="WARM">เฉพาะกลุ่ม Warm Lead</option>
+            </select>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>รหัส / วันที่บันทึก</th>
+                  <th>ข้อมูลผู้ติดต่อ</th>
+                  <th>ความสนใจและงบประมาณ</th>
+                  <th>กลุ่ม / คะแนน</th>
+                  <th>สถานะและกำหนดการ</th>
+                  <th>การจัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="leadsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- ADMIN VIEW 2: ตั้งค่าระบบอัตโนมัติ                       -->
+      <!-- ======================================================= -->
+      <section id="admin-view-settings" class="hidden">
+        <div class="panel-header">
+          <div>
+            <h1>ตั้งค่ากฎการทำงานและการแจ้งเตือนอัตโนมัติ</h1>
+            <p>สลับโหมดการจัดการคิวระหว่างอัตโนมัติเต็มรูปแบบและแมนนวล พร้อมกำหนดเกณฑ์คัดกรอง</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1.05rem; font-weight:700; margin-bottom:12px;">เลือกรูปแบบการทำงานของสายพานระบบ</h2>
+          <div class="mode-select-grid">
+            <div class="mode-box" id="modeBoxAuto" onclick="selectMode('AUTO')">
+              <div style="font-weight:700; font-size:0.96rem; margin-bottom:4px;">โหมดอัตโนมัติเต็มรูปแบบ (AUTO)</div>
+              <div style="font-size:0.84rem; color:var(--text-secondary);">
+                ระบบคำนวณคะแนน เช็กตารางว่างในปฏิทิน สร้างลิงก์ Google Meet หรือส่งโบรชัวร์พร้อมตั้งเวลาติดตามผล 3 วันให้ทันที
+              </div>
+            </div>
+            <div class="mode-box" id="modeBoxManual" onclick="selectMode('MANUAL')">
+              <div style="font-weight:700; font-size:0.96rem; margin-bottom:4px;">โหมดแมนนวล - รอเจ้าหน้าที่อนุมัติ (MANUAL)</div>
+              <div style="font-size:0.84rem; color:var(--text-secondary);">
+                พักรายการใหม่ไว้ในสถานะรอตรวจสอบ เพื่อให้เจ้าหน้าที่ตรวจสอบรายละเอียดและกดอนุมัติสร้างนัดหมายด้วยตนเอง
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:20px;">
+            <div>
+              <label class="field-label">งบประมาณขั้นต่ำ Hot Lead (บาท)</label>
+              <input type="number" id="set_min_budget_hot" />
+            </div>
+            <div>
+              <label class="field-label">อีเมลทีมงานรับแจ้งเตือน / เข้าประชุม</label>
+              <input type="email" id="set_staff_email" />
+            </div>
+            <div>
+              <label class="field-label">ชื่อองค์กร / คลินิก</label>
+              <input type="text" id="set_company_name" />
+            </div>
+            <div>
+              <label class="field-label">เวลาเริ่มรับนัดหมาย (ชั่วโมง 0-23)</label>
+              <input type="number" id="set_work_start_hour" min="0" max="23" />
+            </div>
+            <div>
+              <label class="field-label">เวลาสิ้นสุดรับนัดหมาย (ชั่วโมง 0-23)</label>
+              <input type="number" id="set_work_end_hour" min="0" max="23" />
+            </div>
+            <div>
+              <label class="field-label">ระยะเวลาประชุมต่อรอบ (นาที)</label>
+              <input type="number" id="set_slot_duration_mins" />
+            </div>
+            <div>
+              <label class="field-label">ลิงก์เอกสารโบรชัวร์และเรทราคา (PDF)</label>
+              <input type="url" id="set_brochure_url" />
+            </div>
+            <div>
+              <label class="field-label">ลิงก์หน้าเว็บฝั่งลูกค้า (Portal URL)</label>
+              <input type="url" id="set_portal_url" />
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="saveSettingsBtn">บันทึกการตั้งค่าทั้งหมด</button>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- ADMIN VIEW 3: ประวัติการแจ้งเตือนระบบ                    -->
+      <!-- ======================================================= -->
+      <section id="admin-view-logs" class="hidden">
+        <div class="panel-header">
+          <div>
+            <h1>ประวัติการทำงานและการส่งอีเมลแจ้งเตือน</h1>
+            <p>บันทึกเหตุการณ์ล่าสุด 100 รายการจากทั้งฝั่งลูกค้า ระบบอัตโนมัติ และผู้ดูแลระบบ</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>วันเวลา</th>
+                  <th>รหัสอ้างอิง</th>
+                  <th>ผู้ดำเนินการ</th>
+                  <th>เหตุการณ์</th>
+                  <th>รายละเอียด</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Approve & Book Google Meet -->
+  <div id="approveModal" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:4px;">อนุมัติและสร้างนัดหมาย Google Meet</h3>
+      <p id="approveModalSub" style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;"></p>
+      <div style="margin-bottom:12px;">
+        <label class="field-label">วันที่นัดหมาย</label>
+        <input type="date" id="approveDateInput" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label class="field-label">เลือกช่วงเวลาที่ว่าง</label>
+        <select id="approveSlotSelect">
+          <option value="ANY">เวลาว่างอัตโนมัติ</option>
+        </select>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" onclick="closeAllModals()">ยกเลิก</button>
+        <button type="button" class="btn btn-accent" id="confirmApproveBtn">ยืนยันสร้างห้องประชุม</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Request New Date -->
+  <div id="newDateModal" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:4px;">แจ้งคิวไม่ว่างและส่งลิงก์ให้เลือกวันใหม่</h3>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">ระบบจะอัปเดตสถานะเป็นคิวเต็มและส่งอีเมลพร้อมลิงก์เลือกวันใหม่ให้ลูกค้าทันที</p>
+      <div style="margin-bottom:16px;">
+        <label class="field-label">ข้อความแจ้งลูกค้า</label>
+        <textarea id="newDateNoteInput" rows="3">ช่วงเวลาที่ท่านเลือกคิวเต็มแล้ว กรุณากดลิงก์ด้านล่างเพื่อเลือกวันและช่วงเวลานัดหมายใหม่</textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" onclick="closeAllModals()">ยกเลิก</button>
+        <button type="button" class="btn btn-primary" id="confirmNewDateBtn">ส่งอีเมลแจ้งลูกค้า</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Send Email Message -->
+  <div id="contactModal" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <h3 id="contactModalTitle" style="font-size:1.1rem; font-weight:700; margin-bottom:4px;">ส่งอีเมลติดต่อลูกค้า</h3>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">ข้อความจะถูกส่งเข้าอีเมลลูกค้าและแสดงในไทม์ไลน์หน้าตรวจสอบสถานะ</p>
+      <div style="margin-bottom:12px;">
+        <label class="field-label">หัวข้ออีเมล</label>
+        <input type="text" id="contactSubjectInput" value="เจ้าหน้าที่ติดต่อกลับแจ้งความคืบหน้ารายการของท่าน" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="field-label">ปรับสถานะรายการ</label>
+        <select id="contactStatusSelect">
+          <option value="CONTACTED">เจ้าหน้าที่ติดต่อกลับแล้ว (CONTACTED)</option>
+          <option value="PENDING_REVIEW">อยู่ระหว่างตรวจสอบเพิ่มเติม (PENDING_REVIEW)</option>
+          <option value="CLOSED">ปิดเคสเรียบร้อยแล้ว (CLOSED)</option>
+        </select>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label class="field-label">ข้อความถึงลูกค้า</label>
+        <textarea id="contactBodyInput" rows="4" placeholder="พิมพ์ข้อความชี้แจงหรือรายละเอียดเพิ่มเติม..."></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn" onclick="closeAllModals()">ยกเลิก</button>
+        <button type="button" class="btn btn-primary" id="confirmContactBtn">ส่งอีเมลทันที</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Case Logs -->
+  <div id="caseLogsModal" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <h3 id="caseLogsTitle" style="font-size:1.1rem; font-weight:700; margin-bottom:12px;">ประวัติการดำเนินการ</h3>
+      <div id="caseLogsList" style="margin-bottom:16px;"></div>
+      <div style="text-align:right;">
+        <button type="button" class="btn" onclick="closeAllModals()">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WEBHOOK_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL';
+    let adminPass = '';
+    let leadsCache = [];
+    let selectedMode = 'AUTO';
+    let targetLeadId = '';
+
+    // Theme
+    const themes = ['light', 'dark', 'system'];
+    const themeLabels = { light: 'โหมดสว่าง', dark: 'โหมดมืด', system: 'ตามระบบ' };
+    let themePref = localStorage.getItem('vr_admin_theme') || 'light';
+
+    function applyAdminTheme(pref) {
+      themePref = pref;
+      localStorage.setItem('vr_admin_theme', pref);
+      document.getElementById('adminThemeBtn').textContent = themeLabels[pref];
+      if (pref === 'system') {
+        const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      } else {
+        document.documentElement.setAttribute('data-theme', pref);
+      }
+    }
+    applyAdminTheme(themePref);
+    document.getElementById('adminThemeBtn').addEventListener('click', () => {
+      applyAdminTheme(themes[(themes.indexOf(themePref) + 1) % themes.length]);
+    });
+
+    function showToast(msg) {
+      const stack = document.getElementById('toastStack');
+      const item = document.createElement('div');
+      item.className = 'toast-item';
+      item.textContent = msg;
+      stack.appendChild(item);
+      setTimeout(() => { item.remove(); }, 3600);
+    }
+
+    async function adminApi(payload) {
+      payload.password = adminPass;
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    // Login
+    document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pass = document.getElementById('adminPassInput').value;
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังตรวจสอบสิทธิ์...';
+      adminPass = pass;
+
+      try {
+        const res = await adminApi({ action: 'get_admin_data' });
+        if (res.success) {
+          document.getElementById('loginScreen').classList.add('hidden');
+          document.getElementById('consoleShell').classList.remove('hidden');
+          hydrateDashboard(res);
+        } else {
+          showToast(res.message || 'รหัสผ่านไม่ถูกต้อง');
+        }
+      } catch (err) {
+        showToast('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'เข้าสู่ระบบหลังบ้าน';
+      }
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true;
+      const res = await adminApi({ action: 'get_admin_data' });
+      if (res.success) {
+        hydrateDashboard(res);
+        showToast('อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว');
+      }
+      btn.disabled = false;
+    });
+
+    function hydrateDashboard(res) {
+      leadsCache = res.leads || [];
+      renderKPIs();
+      renderLeadsTable();
+      hydrateSettings(res.settings || {});
+      renderAuditLogs(res.recentLogs || []);
+    }
+
+    function switchAdminView(view) {
+      ['leads', 'settings', 'logs'].forEach(v => {
+        document.getElementById('admin-view-' + v).classList.toggle('hidden', v !== view);
+      });
+      document.getElementById('navLeads').classList.toggle('active', view === 'leads');
+      document.getElementById('navSettings').classList.toggle('active', view === 'settings');
+      document.getElementById('navLogs').classList.toggle('active', view === 'logs');
+    }
+
+    function renderKPIs() {
+      document.getElementById('kpiTotal').textContent = leadsCache.length;
+      document.getElementById('kpiPending').textContent = leadsCache.filter(l => ['PENDING_REVIEW', 'NO_SLOT_AVAILABLE', 'RESCHEDULE_REQUESTED'].includes(l.Status)).length;
+      document.getElementById('kpiBooked').textContent = leadsCache.filter(l => l.Status === 'BOOKED').length;
+      document.getElementById('kpiHot').textContent = leadsCache.filter(l => l.Segment === 'HOT').length;
+    }
+
+    document.getElementById('searchLeadInput').addEventListener('input', renderLeadsTable);
+    document.getElementById('statusFilterSelect').addEventListener('change', renderLeadsTable);
+
+    function renderLeadsTable() {
+      const q = document.getElementById('searchLeadInput').value.trim().toLowerCase();
+      const filter = document.getElementById('statusFilterSelect').value;
+      const tbody = document.getElementById('leadsTbody');
+      tbody.innerHTML = '';
+
+      const filtered = leadsCache.filter(item => {
+        const matchQ = !q || String(item.LeadID).toLowerCase().includes(q) || String(item.Name).toLowerCase().includes(q) || String(item.Email).toLowerCase().includes(q);
+        if (!matchQ) return false;
+        if (filter === 'ALL') return true;
+        if (filter === 'ACTION_NEEDED') return ['PENDING_REVIEW', 'NO_SLOT_AVAILABLE', 'RESCHEDULE_REQUESTED'].includes(item.Status);
+        if (filter === 'BOOKED') return item.Status === 'BOOKED';
+        return item.Segment === filter;
+      });
+
+      filtered.forEach(lead => {
+        const tr = document.createElement('tr');
+        const segCls = lead.Segment === 'HOT' ? 'badge-hot' : 'badge-warm';
+
+        let statusBlock = `<span class="badge badge-ok">${lead.Status}</span>`;
+        if (lead.EventTime) statusBlock += `<div style="margin-top:4px; font-size:0.82rem;"><strong>กำหนดการ:</strong> ${lead.EventTime}</div>`;
+        if (lead.MeetLink) statusBlock += `<div><a href="${lead.MeetLink}" target="_blank" style="color:var(--accent); font-size:0.82rem; font-weight:700;">เปิดลิงก์ Meet</a></div>`;
+        if (lead.LastNote) statusBlock += `<div style="margin-top:4px; font-size:0.78rem; color:var(--muted);">${lead.LastNote}</div>`;
+
+        tr.innerHTML = `
+          <td><strong>${lead.LeadID}</strong><div style="font-size:0.78rem; color:var(--muted);">${lead.CreatedAt}</div></td>
+          <td><strong>${lead.Name}</strong><div>${lead.Email}</div><div style="font-size:0.8rem; color:var(--muted);">${lead.Phone}</div></td>
+          <td>${lead.Topic}<div>งบประมาณ: <strong>${Number(lead.Budget).toLocaleString()} บาท</strong></div><div style="font-size:0.8rem; color:var(--muted);">วันที่ขอ: ${lead.PreferredDate} (${lead.PreferredTimeSlot || 'ANY'})</div></td>
+          <td><span class="badge ${segCls}">${lead.Segment} (${lead.Score})</span></td>
+          <td>${statusBlock}</td>
+          <td>
+            <div class="action-col">
+              <button type="button" class="btn btn-accent btn-xs" onclick="openApproveModal('${lead.LeadID}', '${lead.Name}', '${lead.PreferredDate}')">อนุมัติสร้างนัด Meet</button>
+              <button type="button" class="btn btn-xs" onclick="sendWarmBrochure('${lead.LeadID}')">ส่งโบรชัวร์ + เตือน 3 วัน</button>
+              <button type="button" class="btn btn-xs" onclick="openNewDateModal('${lead.LeadID}')">แจ้งคิวเต็ม / ขอวันใหม่</button>
+              <button type="button" class="btn btn-xs" onclick="openContactModal('${lead.LeadID}', '${lead.Name}')">ส่งอีเมลติดต่อลูกค้า</button>
+              <button type="button" class="btn btn-xs" onclick="openCaseLogsModal('${lead.LeadID}')">ดูประวัติรายการ</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function hydrateSettings(s) {
+      selectMode(s.mode || 'AUTO');
+      ['min_budget_hot', 'staff_email', 'company_name', 'work_start_hour', 'work_end_hour', 'slot_duration_mins', 'brochure_url', 'portal_url'].forEach(k => {
+        const el = document.getElementById('set_' + k);
+        if (el && s[k] !== undefined) el.value = s[k];
+      });
+    }
+
+    function selectMode(mode) {
+      selectedMode = mode;
+      document.getElementById('modeBoxAuto').classList.toggle('active', mode === 'AUTO');
+      document.getElementById('modeBoxManual').classList.toggle('active', mode === 'MANUAL');
+    }
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('saveSettingsBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+
+      const settings = {
+        mode: selectedMode,
+        min_budget_hot: document.getElementById('set_min_budget_hot').value,
+        staff_email: document.getElementById('set_staff_email').value,
+        company_name: document.getElementById('set_company_name').value,
+        work_start_hour: document.getElementById('set_work_start_hour').value,
+        work_end_hour: document.getElementById('set_work_end_hour').value,
+        slot_duration_mins: document.getElementById('set_slot_duration_mins').value,
+        brochure_url: document.getElementById('set_brochure_url').value,
+        portal_url: document.getElementById('set_portal_url').value
+      };
+
+      const res = await adminApi({ action: 'update_settings', settings });
+      showToast(res.message);
+      btn.disabled = false;
+      btn.textContent = 'บันทึกการตั้งค่าทั้งหมด';
+    });
+
+    function renderAuditLogs(logs) {
+      const tbody = document.getElementById('auditLogsTbody');
+      tbody.innerHTML = logs.map(l => `
+        <tr>
+          <td style="white-space:nowrap;">${l.timestamp}</td>
+          <td><strong>${l.leadId}</strong></td>
+          <td><span class="badge badge-ok">${l.actor}</span></td>
+          <td><strong>${l.title}</strong></td>
+          <td>${l.detail}</td>
+        </tr>
+      `).join('');
+    }
+
+    function closeAllModals() {
+      ['approveModal', 'newDateModal', 'contactModal', 'caseLogsModal'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+
+    async function openApproveModal(leadId, name, prefDate) {
+      targetLeadId = leadId;
+      document.getElementById('approveModalSub').textContent = `รหัส ${leadId} — คุณ ${name}`;
+      document.getElementById('approveDateInput').value = prefDate;
+      document.getElementById('approveModal').classList.remove('hidden');
+      await loadAdminDateSlots(prefDate);
+    }
+
+    document.getElementById('approveDateInput').addEventListener('change', (e) => {
+      loadAdminDateSlots(e.target.value);
+    });
+
+    async function loadAdminDateSlots(dateVal) {
+      const sel = document.getElementById('approveSlotSelect');
+      sel.innerHTML = '<option value="ANY">กำลังตรวจสอบตารางว่าง...</option>';
+      const res = await adminApi({ action: 'check_date_slots', date: dateVal });
+      sel.innerHTML = '<option value="ANY">เวลาว่างอัตโนมัติ (ช่องแรกที่ว่าง)</option>';
+      if (res.slots && res.slots.length > 0) {
+        res.slots.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.value;
+          opt.textContent = s.label;
+          sel.appendChild(opt);
+        });
+      }
+    }
+
+    document.getElementById('confirmApproveBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('confirmApproveBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังสร้างนัด Meet...';
+      try {
+        const res = await adminApi({
+          action: 'manual_book_hot',
+          leadId: targetLeadId,
+          customDate: document.getElementById('approveDateInput').value,
+          customTimeSlot: document.getElementById('approveSlotSelect').value
+        });
+        showToast(res.success ? `ยืนยันนัดหมายสำเร็จ (${res.eventTime})` : res.message);
+        closeAllModals();
+        document.getElementById('refreshBtn').click();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ยืนยันสร้างห้องประชุม';
+      }
+    });
+
+    async function sendWarmBrochure(leadId) {
+      const res = await adminApi({ action: 'manual_send_warm', leadId });
+      showToast(res.success ? `ส่งโบรชัวร์และตั้งเวลาติดตามผลเรียบร้อย` : res.message);
+      document.getElementById('refreshBtn').click();
+    }
+
+    function openNewDateModal(leadId) {
+      targetLeadId = leadId;
+      document.getElementById('newDateModal').classList.remove('hidden');
+    }
+
+    document.getElementById('confirmNewDateBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('confirmNewDateBtn');
+      btn.disabled = true;
+      try {
+        const res = await adminApi({
+          action: 'admin_request_new_date',
+          leadId: targetLeadId,
+          note: document.getElementById('newDateNoteInput').value.trim()
+        });
+        showToast(res.message);
+        closeAllModals();
+        document.getElementById('refreshBtn').click();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function openContactModal(leadId, name) {
+      targetLeadId = leadId;
+      document.getElementById('contactModalTitle').textContent = `ส่งอีเมลติดต่อคุณ ${name} (${leadId})`;
+      document.getElementById('contactBodyInput').value = '';
+      document.getElementById('contactModal').classList.remove('hidden');
+    }
+
+    document.getElementById('confirmContactBtn').addEventListener('click', async () => {
+      const body = document.getElementById('contactBodyInput').value.trim();
+      if (!body) return showToast('กรุณากรอกข้อความถึงลูกค้า');
+      const btn = document.getElementById('confirmContactBtn');
+      btn.disabled = true;
+      try {
+        const res = await adminApi({
+          action: 'admin_send_message',
+          leadId: targetLeadId,
+          subject: document.getElementById('contactSubjectInput').value.trim(),
+          message: body,
+          newStatus: document.getElementById('contactStatusSelect').value
+        });
+        showToast(res.message);
+        closeAllModals();
+        document.getElementById('refreshBtn').click();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function openCaseLogsModal(leadId) {
+      document.getElementById('caseLogsTitle').textContent = `ประวัติการดำเนินการ — ${leadId}`;
+      document.getElementById('caseLogsList').innerHTML = 'กำลังโหลดประวัติ...';
+      document.getElementById('caseLogsModal').classList.remove('hidden');
+      const res = await adminApi({ action: 'get_lead_logs', leadId });
+      if (res.success && res.logs.length > 0) {
+        document.getElementById('caseLogsList').innerHTML = res.logs.map(l => `
+          <div style="padding:10px 0; border-bottom:1px solid var(--border); font-size:0.86rem;">
+            <div style="font-size:0.76rem; color:var(--muted);">${l.timestamp} &bull; ${l.actor}</div>
+            <div style="font-weight:700;">${l.title}</div>
+            <div style="color:var(--text-secondary);">${l.detail}</div>
+          </div>
+        `).join('');
+      } else {
+        document.getElementById('caseLogsList').innerHTML = 'ไม่พบประวัติเพิ่มเติม';
+      }
+    }
+  </script>
+</body>
+</html>
