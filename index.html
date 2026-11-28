@@ -329,12 +329,16 @@
       <h1 style="font-size:1.38rem; font-weight:700; margin-bottom:4px;">VelaRoute Admin Console</h1>
       <p style="font-size:0.88rem; color:var(--muted); margin-bottom:20px;">ระบบจัดการคิวนัดหมาย คัดกรองลูกค้า และการแจ้งเตือนหลังบ้าน</p>
 
-      <form id="adminLoginForm">
+      <form id="adminLoginForm" autocomplete="off">
         <div style="margin-bottom:16px;">
           <label class="field-label" for="adminPassInput">รหัสผ่านผู้ดูแลระบบ</label>
-          <input type="password" id="adminPassInput" required placeholder="ระบุรหัสผ่าน" />
+          <div style="position:relative;">
+            <input type="password" id="adminPassInput" required autocomplete="new-password" placeholder="ระบุรหัสผ่าน (ค่าเริ่มต้น: admin1234)" style="padding-right:64px;" />
+            <button type="button" id="togglePassBtn" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); border:none; background:transparent; color:var(--accent); font-family:inherit; font-size:0.8rem; font-weight:700; cursor:pointer; padding:4px 6px;">แสดง</button>
+          </div>
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%; padding:11px;" id="loginBtn">เข้าสู่ระบบหลังบ้าน</button>
+        <div id="loginErrorBox" class="hidden" style="margin-top:14px; padding:11px 13px; border-radius:8px; background:var(--hot-bg); color:var(--hot-text); font-size:0.84rem; font-weight:600; line-height:1.5;"></div>
       </form>
     </div>
   </div>
@@ -657,13 +661,25 @@
       return await res.json();
     }
 
+    // Show/Hide Password Toggle
+    document.getElementById('togglePassBtn').addEventListener('click', () => {
+      const inp = document.getElementById('adminPassInput');
+      const btn = document.getElementById('togglePassBtn');
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      btn.textContent = isPass ? 'ซ่อน' : 'แสดง';
+    });
+
     // Login
     document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const pass = document.getElementById('adminPassInput').value;
+      const pass = document.getElementById('adminPassInput').value.trim();
       const btn = document.getElementById('loginBtn');
+      const errBox = document.getElementById('loginErrorBox');
+
       btn.disabled = true;
       btn.textContent = 'กำลังตรวจสอบสิทธิ์...';
+      errBox.classList.add('hidden');
       adminPass = pass;
 
       try {
@@ -673,10 +689,12 @@
           document.getElementById('consoleShell').classList.remove('hidden');
           hydrateDashboard(res);
         } else {
-          showToast(res.message || 'รหัสผ่านไม่ถูกต้อง');
+          errBox.textContent = res.message || 'รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบแท็บ Settings ใน Google Sheets';
+          errBox.classList.remove('hidden');
         }
       } catch (err) {
-        showToast('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้');
+        errBox.textContent = 'ไม่สามารถเชื่อมต่อ Apps Script ได้: กรุณาตรวจสอบว่า Deploy เป็น "ทุกคน (Anyone)" และกดเรียกใช้เพื่อยืนยันสิทธิ์บัญชี Google แล้ว';
+        errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false;
         btn.textContent = 'เข้าสู่ระบบหลังบ้าน';
